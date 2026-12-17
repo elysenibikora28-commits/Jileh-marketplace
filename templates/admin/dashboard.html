@@ -1,0 +1,131 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}Marketplace overview | {{ site_title }}{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/admin-dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div class="market-admin">
+        <header class="market-admin__header">
+            <div>
+                <p class="market-admin__eyebrow">JILEH MARKETPLACE</p>
+                <h1>Marketplace overview</h1>
+                <p class="market-admin__intro">Manage sellers, products, orders, and customers from one place.</p>
+            </div>
+            <a class="market-admin__primary" href="{% url 'admin:products_product_add' %}">
+                <span aria-hidden="true">＋</span> Add a product
+            </a>
+        </header>
+
+        <section class="market-admin__metrics" aria-label="Marketplace totals">
+            <a class="market-admin__metric" href="{% url 'admin:sellers_seller_changelist' %}">
+                <span class="market-admin__metric-icon market-admin__metric-icon--sellers" aria-hidden="true">S</span>
+                <span class="market-admin__metric-label">Sellers</span>
+                <strong>{{ seller_count }}</strong>
+                <small>{{ pending_seller_count }} waiting for review</small>
+            </a>
+            <a class="market-admin__metric" href="{% url 'admin:products_product_changelist' %}">
+                <span class="market-admin__metric-icon market-admin__metric-icon--products" aria-hidden="true">P</span>
+                <span class="market-admin__metric-label">Products</span>
+                <strong>{{ product_count }}</strong>
+                <small>{{ active_product_count }} active in marketplace</small>
+            </a>
+            <a class="market-admin__metric" href="{% url 'admin:orders_order_changelist' %}">
+                <span class="market-admin__metric-icon market-admin__metric-icon--orders" aria-hidden="true">O</span>
+                <span class="market-admin__metric-label">Orders</span>
+                <strong>{{ order_count }}</strong>
+                <small>{{ pending_order_count }} need attention</small>
+            </a>
+            <a class="market-admin__metric" href="{% url 'admin:accounts_customer_changelist' %}">
+                <span class="market-admin__metric-icon market-admin__metric-icon--customers" aria-hidden="true">C</span>
+                <span class="market-admin__metric-label">Customers</span>
+                <strong>{{ customer_count }}</strong>
+                <small>Checkout customer records</small>
+            </a>
+        </section>
+
+        <section class="market-admin__highlight" aria-label="Delivered order total">
+            <div>
+                <span class="market-admin__highlight-label">Delivered order total</span>
+                <strong>{{ delivered_total|floatformat:0 }} BIF</strong>
+                <span class="market-admin__highlight-note">Sum of orders marked delivered</span>
+            </div>
+            <div class="market-admin__highlight-mark" aria-hidden="true">↗</div>
+        </section>
+
+        <section class="market-admin__grid">
+            <article class="market-admin__panel">
+                <div class="market-admin__panel-heading">
+                    <div>
+                        <p class="market-admin__eyebrow">REVIEW QUEUE</p>
+                        <h2>Seller applications</h2>
+                    </div>
+                    <a href="{% url 'admin:sellers_seller_changelist' %}">Manage sellers <span aria-hidden="true">→</span></a>
+                </div>
+                {% if pending_sellers %}
+                    <div class="market-admin__list">
+                        {% for seller in pending_sellers %}
+                            <div class="market-admin__seller-row">
+                                <span class="market-admin__avatar" aria-hidden="true">{{ seller.shop_name|first|upper }}</span>
+                                <div class="market-admin__seller-info">
+                                    <strong>{{ seller.shop_name }}</strong>
+                                    <small>{{ seller.user.email|default:"No email" }} · {{ seller.business_location }}</small>
+                                </div>
+                                <span class="market-admin__badge">Pending</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="market-admin__empty">No seller applications are waiting for review.</p>
+                {% endif %}
+            </article>
+
+            <article class="market-admin__panel">
+                <div class="market-admin__panel-heading">
+                    <div>
+                        <p class="market-admin__eyebrow">LATEST ACTIVITY</p>
+                        <h2>Recent orders</h2>
+                    </div>
+                    <a href="{% url 'admin:orders_order_changelist' %}">View all <span aria-hidden="true">→</span></a>
+                </div>
+                {% if recent_orders %}
+                    <div class="market-admin__table-wrap">
+                        <table class="market-admin__table">
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Customer</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                    <tr>
+                                        <td><a href="{% url 'admin:orders_order_change' order.pk %}">#{{ order.pk }}</a></td>
+                                        <td>{{ order.customer.name }}</td>
+                                        <td>{{ order.total|floatformat:0 }} BIF</td>
+                                        <td><span class="market-admin__status market-admin__status--{{ order.status }}">{{ order.get_status_display }}</span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="market-admin__empty">New orders will appear here.</p>
+                {% endif %}
+            </article>
+        </section>
+
+        <section class="market-admin__shortcuts" aria-label="Admin shortcuts">
+            <a href="{% url 'admin:products_product_changelist' %}"><span aria-hidden="true">▦</span><strong>Manage products</strong><small>Edit listings, prices, and stock</small></a>
+            <a href="{% url 'admin:orders_order_changelist' %}"><span aria-hidden="true">▤</span><strong>Manage orders</strong><small>Update order status and details</small></a>
+            <a href="{% url 'admin:accounts_customer_changelist' %}"><span aria-hidden="true">♙</span><strong>View customers</strong><small>Review checkout contacts</small></a>
+            <a href="{% url 'admin:accounts_whatsappverification_changelist' %}"><span aria-hidden="true">✓</span><strong>Phone verification queue</strong><small>{{ pending_phone_count }} pending verification{% if pending_phone_count != 1 %}s{% endif %}</small></a>
+        </section>
+    </div>
+{% endblock %}

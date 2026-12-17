@@ -1,0 +1,58 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4056d6">
+    <title>Sign in | Jileh Marketplace</title>
+    <link rel="stylesheet" href="{% static 'css/account-portals.css' %}">
+</head>
+<body class="portal-page">
+    <main class="portal-shell">
+        <section class="portal-welcome" aria-label="Welcome to Jileh Marketplace">
+            <a class="portal-brand" href="{% url 'home' %}">
+                <span class="portal-brand-mark">JM</span>
+                <span>Jileh Marketplace</span>
+            </a>
+            <div class="portal-welcome-copy">
+                <div class="portal-icon" aria-hidden="true">🛍️</div>
+                <h1>Welcome back.</h1>
+                <p>Sign in to check your orders and continue shopping with Jileh Marketplace.</p>
+            </div>
+            <div class="portal-welcome-footer">Your marketplace, all in one place.</div>
+        </section>
+
+        <section class="portal-form-panel">
+            <div class="portal-form-content">
+                <p class="portal-eyebrow">Customer account</p>
+                <h2>Sign in</h2>
+                <p class="portal-intro">Sign in with the email address and password you used to register.</p>
+
+                <form class="portal-form" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                    {% if form.non_field_errors %}
+                        <div class="portal-alert" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    {% for field in form %}
+                        <div class="portal-field">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="portal-error" role="alert">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <button class="portal-submit" type="submit">Sign in</button>
+                </form>
+
+                <p class="portal-bottom">
+                    New customer? <a href="{% url 'register' %}">Create an account</a>
+                </p>
+                <a class="portal-back" href="{% url 'home' %}">← Back to the marketplace</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

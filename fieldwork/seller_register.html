@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Devenir vendeur</title>
+</head>
+
+<body>
+
+<h2>Devenir vendeur</h2>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <label>Nom de votre boutique</label>
+    <input type="text" name="shop_name" required>
+
+    <br><br>
+
+    <label>Votre téléphone</label>
+    <input type="text" name="phone" required>
+
+    <br><br>
+
+    <label>Catégorie</label>
+
+    <select name="category" required>
+        <option value="Electronics">Electronics</option>
+        <option value="Clothes">Clothes</option>
+        <option value="Shoes">Shoes</option>
+        <option value="Food">Food</option>
+        <option value="Other">Other</option>
+    </select>
+
+    <br><br>
+
+    <button type="submit">
+        Envoyer une demande
+    </button>
+
+</form>
+
+{% if messages %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+</body>
+</html>

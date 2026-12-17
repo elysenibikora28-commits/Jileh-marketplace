@@ -1,0 +1,9 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block submit_buttons_bottom %}
+    {{ block.super }}
+    <div class="submit-row">
+        <input type="submit" value="{% translate 'Generate and send verification code' %}" name="_generate_verification_code">
+    </div>
+{% endblock %}

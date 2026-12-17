@@ -1,0 +1,86 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4056d6">
+    <title>Create your account | Jileh Marketplace</title>
+    <link rel="stylesheet" href="{% static 'css/account-portals.css' %}">
+</head>
+<body class="portal-page signup-page">
+    <main class="portal-shell signup-shell">
+        <section class="portal-welcome signup-welcome" aria-labelledby="signup-welcome-title">
+            <a class="portal-brand" href="{% url 'home' %}">
+                <span class="portal-brand-mark">JM</span>
+                <span>Jileh Marketplace</span>
+            </a>
+
+            <div class="portal-welcome-copy signup-welcome-copy">
+                <span class="signup-kicker"><span aria-hidden="true"></span> YOUR LOCAL MARKETPLACE</span>
+                <div class="portal-icon signup-icon" aria-hidden="true">🛍️</div>
+                <h1 id="signup-welcome-title">Good finds.<br>Closer to home.</h1>
+                <p>Discover local shops, find things you love, and keep all your orders in one place.</p>
+            </div>
+
+            <div class="signup-benefits" aria-label="Account benefits">
+                <div class="signup-benefit">
+                    <span class="signup-benefit-icon" aria-hidden="true">⌕</span>
+                    <p><strong>Explore local</strong><small>Find products from nearby shops</small></p>
+                </div>
+                <div class="signup-benefit">
+                    <span class="signup-benefit-icon" aria-hidden="true">✓</span>
+                    <p><strong>Stay in the know</strong><small>Keep track of your orders</small></p>
+                </div>
+            </div>
+            <div class="portal-welcome-footer">Shop local. Shop with confidence.</div>
+        </section>
+
+        <section class="portal-form-panel signup-panel">
+            <div class="portal-form-content signup-content">
+                <div class="signup-heading-row">
+                    <p class="portal-eyebrow">CUSTOMER ACCOUNT</p>
+                    <span class="signup-time"><span aria-hidden="true">✦</span> Free to join</span>
+                </div>
+                <h2>Create your account</h2>
+                <p class="portal-intro signup-intro">A few details and you’re ready to shop.</p>
+
+                <form class="portal-form signup-form" method="post">
+                    {% csrf_token %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <p class="portal-alert" role="status">{{ message }}</p>
+                        {% endfor %}
+                    {% endif %}
+                    {% if form.non_field_errors %}
+                        <div class="portal-alert" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    {% for field in form %}
+                        <div class="portal-field signup-field signup-field--{{ field.name }}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <p class="portal-help">{{ field.help_text }}</p>
+                            {% endif %}
+                            {% if field.errors %}
+                                <div class="portal-error" role="alert">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <button class="portal-submit signup-submit" type="submit">
+                        <span>Create customer account</span><span aria-hidden="true">→</span>
+                    </button>
+                </form>
+
+                <div class="signup-security">
+                    <span class="signup-security-icon" aria-hidden="true">✉</span>
+                    <p><strong>Verify your email</strong><small>We’ll send a one-time code to activate your account.</small></p>
+                </div>
+
+                <p class="portal-bottom">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+                <a class="portal-back" href="{% url 'home' %}">← Back to the marketplace</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

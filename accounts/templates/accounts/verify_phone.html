@@ -1,0 +1,127 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#4056d6">
+    <title>Verify WhatsApp | Jileh Marketplace</title>
+    <link rel="stylesheet" href="{% static 'css/account-portals.css' %}">
+</head>
+<body class="portal-page">
+    <main class="portal-shell">
+        <section class="portal-welcome" aria-label="Verify your WhatsApp number">
+            <a class="portal-brand" href="{% url 'home' %}">
+                <span class="portal-brand-mark">JM</span>
+                <span>Jileh Marketplace</span>
+            </a>
+            <div class="portal-welcome-copy">
+                <div class="portal-icon" aria-hidden="true">💬</div>
+                <h1>One last step.</h1>
+                {% if is_seller_application %}
+                    <p>Verify your WhatsApp number before your seller application is reviewed.</p>
+                {% else %}
+                    <p>Verify your WhatsApp number to activate your customer account.</p>
+                {% endif %}
+            </div>
+            <div class="portal-welcome-footer">Your account security matters to us.</div>
+        </section>
+
+        <section class="portal-form-panel">
+            <div class="portal-form-content">
+                <p class="portal-eyebrow">WhatsApp verification</p>
+                <h2>Check WhatsApp</h2>
+                {% if delivery_mode == "console" %}
+                    <p class="portal-intro">
+                        WhatsApp is not configured for local development. For testing, find the six-digit code in the terminal running Django. It expires in 10 minutes.
+                    </p>
+                {% else %}
+                    <p class="portal-intro">
+                        We sent a six-digit code to <strong>{{ phone_number }}</strong> on WhatsApp.
+                        The code expires in 10 minutes.
+                    </p>
+                {% endif %}
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <p class="portal-alert {% if message.tags == 'success' %}success{% endif %}" role="status">
+                            {{ message }}
+                        </p>
+                    {% endfor %}
+                {% endif %}
+
+                {% if error_message %}
+                    <p class="portal-alert" role="alert">{{ error_message }}</p>
+                {% endif %}
+
+                <form class="portal-form" method="post">
+                    {% csrf_token %}
+                    <div class="portal-field">
+                        <label for="verification-code">Verification code</label>
+                        <input id="verification-code" name="code" type="text"
+                               inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+                               autocomplete="one-time-code" placeholder="Enter 6-digit code"
+                               aria-describedby="code-help" required>
+                        <p class="portal-help" id="code-help">Enter the code from your WhatsApp message.</p>
+                    </div>
+                    <button class="portal-submit" type="submit">Verify WhatsApp number</button>
+                </form>
+
+                {% if can_resend %}
+                    <form class="portal-form" method="post">
+                        {% csrf_token %}
+                        <button id="resend-button" class="portal-submit" type="submit" name="resend_code" value="1">
+                            Send a new code
+                        </button>
+                        <p id="resend-countdown" class="portal-help" role="status" aria-live="polite"
+                           data-seconds="{{ resend_seconds_remaining }}">
+                            {% if resend_seconds_remaining %}
+                                You can request a new code in
+                                <span id="resend-countdown-value">{{ resend_seconds_remaining }}</span>
+                                second{% if resend_seconds_remaining != 1 %}s{% endif %}.
+                            {% else %}
+                                You can request a new code now.
+                            {% endif %}
+                        </p>
+                    </form>
+                {% else %}
+                    <p class="portal-help">You have reached the daily resend limit. Try again tomorrow.</p>
+                {% endif %}
+
+                {% if is_seller_application %}
+                    <p class="portal-bottom">
+                        Seller account? <a href="{% url 'seller_login' %}">Seller sign in</a>
+                    </p>
+                {% else %}
+                    <p class="portal-bottom">
+                        Already verified? <a href="{% url 'login' %}">Sign in</a>
+                    </p>
+                {% endif %}
+                <a class="portal-back" href="{% url 'home' %}">← Back to the marketplace</a>
+            </div>
+        </section>
+    </main>
+    {% if can_resend and resend_seconds_remaining %}
+        <script>
+            (() => {
+                const button = document.getElementById("resend-button");
+                const countdown = document.getElementById("resend-countdown");
+                let seconds = Number(countdown.dataset.seconds);
+                button.disabled = true;
+
+                const timer = window.setInterval(() => {
+                    seconds = Math.max(0, seconds - 1);
+                    if (seconds === 0) {
+                        button.disabled = false;
+                        countdown.textContent = "You can request a new code now.";
+                        window.clearInterval(timer);
+                        return;
+                    }
+                    const unit = seconds === 1 ? "second" : "seconds";
+                    countdown.textContent = `You can request a new code in ${seconds} ${unit}.`;
+                }, 1000);
+            })();
+        </script>
+    {% endif %}
+</body>
+</html>
